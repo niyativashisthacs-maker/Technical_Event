@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gujarat Vidyapith — Technical Event Portal</title>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root { --primary: #2563eb; --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --border: #e2e8f0; }
     body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); max-width: 1120px; margin: 0 auto; padding: 20px; }
@@ -20,10 +19,7 @@
     .btn-success { background: #16a34a; }
     .btn-danger { background: #dc2626; }
     .btn-slides { background: #d97706; }
-    .tab-bar { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 18px; }
-    .tab-btn { flex: 1; background: none; color: #64748b; border-radius: 0; border-bottom: 3px solid transparent; padding: 10px; font-size: 15px; }
-    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }
-    .divider { text-align: center; margin: 16px 0; color: #94a3b8; font-size: 12px; position: relative; }
+    .btn-secondary { background: #475569; }
     .hidden { display: none; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -36,75 +32,23 @@
 </head>
 <body>
 
-  <!-- AUTHENTICATION CARD (SIGN IN + STUDENT SIGN UP — @gujaratvidyapith.org ONLY) -->
-  <div id="loginCard" class="card" style="max-width: 460px; margin: 45px auto;">
-    <div style="text-align:center; margin-bottom:14px;">
+  <!-- LOGIN PAGE (GUJARAT VIDYAPITH CREDENTIALS ONLY) -->
+  <div id="loginCard" class="card" style="max-width: 420px; margin: 65px auto;">
+    <div style="text-align:center; margin-bottom:18px;">
       <h2 style="margin:0;">Technical Event Portal</h2>
-      <p style="color:#64748b; font-size:13px; margin:4px 0 0;">Gujarat Vidyapith — Exclusive <b>@gujaratvidyapith.org</b> Access</p>
-    </div>
-
-    <div class="tab-bar">
-      <button id="tabSignIn" class="tab-btn active" onclick="switchAuthTab('signin')">Sign In</button>
-      <button id="tabSignUp" class="tab-btn" onclick="switchAuthTab('signup')">Student Sign Up</button>
-    </div>
-
-    <!-- GOOGLE IDENTITY LOADER (Used for both Sign In & Sign Up Verification) -->
-    <div id="g_id_onload"
-         data-client_id="YOUR_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com"
-         data-context="signin"
-         data-ux_mode="popup"
-         data-hd="gujaratvidyapith.org"
-         data-callback="handleGoogleCredential"
-         data-auto_prompt="false">
-    </div>
-
-    <!-- TAB 1: SIGN IN (Students, HODs, Admins) -->
-    <div id="signinPane">
-      <div style="display:flex; justify-content:center; margin-bottom:10px;">
-        <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="filled_blue" data-text="signin_with" data-size="large"></div>
-      </div>
-      <div class="divider">— OR SIGN IN WITH PORTAL PASSWORD —</div>
-      <input type="email" id="loginEmail" placeholder="student@gujaratvidyapith.org">
-      <input type="password" id="loginPass" placeholder="Portal Password">
-      <button id="loginBtn" onclick="passwordLogin()" style="width:100%;">Sign In</button>
-    </div>
-
-    <!-- TAB 2: STUDENT SIGN UP (Verified against Master_MCA / MSC IT / PGDCA / BCA) -->
-    <div id="signupPane" class="hidden">
-      <p style="font-size:12px; color:#475569; margin-top:0;">
-        Step 1: Verify your <b>@gujaratvidyapith.org</b> Google account.<br>
-        Step 2: Confirm your Course, Semester & Enrollment from the official roster.
+      <p style="color:#64748b; font-size:13px; margin:6px 0 0;">
+        Gujarat Vidyapith — Sign in with your <b>@gujaratvidyapith.org</b> ID & Password
       </p>
-
-      <div id="verifyGoogleBox" style="display:flex; justify-content:center; margin-bottom:12px;">
-        <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="outline" data-text="continue_with" data-size="large"></div>
-      </div>
-
-      <label style="font-size:13px;">Verified Gujarat Vidyapith Email</label>
-      <input type="email" id="regEmail" placeholder="Click Google button above to verify..." readonly>
-
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-        <div>
-          <label style="font-size:13px;">Course</label>
-          <select id="regCourse" onchange="updateRegSemesters()">
-            <option value="MCA">MCA (Sem 1–4)</option>
-            <option value="MSC IT">MSC IT (Sem 1–4)</option>
-            <option value="PGDCA">PGDCA (Sem 1–2)</option>
-            <option value="BCA">BCA (Sem 1–6)</option>
-          </select>
-        </div>
-        <div>
-          <label style="font-size:13px;">Current Semester</label>
-          <select id="regSemester"></select>
-        </div>
-      </div>
-
-      <input type="text" id="regEnroll" placeholder="Official Enrollment Number">
-      <input type="password" id="regPass" placeholder="Create Portal Password (min 6 chars)">
-      <button id="regBtn" class="btn-success" onclick="studentSignUp()" style="width:100%;">Complete Student Sign Up</button>
     </div>
 
-    <p id="authStatus" style="font-size:13px; color:#2563eb; text-align:center; margin-top:14px;"></p>
+    <label style="font-size:13px; font-weight:600;">Gujarat Vidyapith Email</label>
+    <input type="email" id="loginEmail" placeholder="260130450001@gujaratvidyapith.org" autocomplete="username">
+
+    <label style="font-size:13px; font-weight:600;">Password</label>
+    <input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter') login()">
+
+    <button id="loginBtn" onclick="login()" style="width:100%; margin-top:4px;">Sign In</button>
+    <p id="authStatus" style="font-size:13px; color:#dc2626; text-align:center; margin-top:14px;"></p>
   </div>
 
   <!-- MAIN PORTAL -->
@@ -113,12 +57,38 @@
       <div>
         <strong style="font-size:18px;">Technical Event Management — Gujarat Vidyapith</strong>
         <div style="font-size:13px; color:#64748b;">
-          Account: <b id="userEmailBadge"></b> | Role: <b id="roleBadge"></b> | Scope: <b id="deptBadge"></b>
+          Welcome, <b id="userNameBadge"></b> (<span id="userEmailBadge"></span>) | Role: <b id="roleBadge"></b> | Scope: <b id="deptBadge"></b>
         </div>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn-secondary" onclick="toggleChangePassCard()">Change Password</button>
         <button id="slidesBtn" class="btn-slides hidden" onclick="generateSlides()">Generate Presentation Deck</button>
         <button class="btn-danger" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <!-- CHANGE PASSWORD CARD -->
+    <div id="changePassCard" class="card hidden" style="border-left: 4px solid var(--primary);">
+      <div class="toolbar" style="margin-bottom:10px;">
+        <h3 style="margin:0;">Change Your Portal Password</h3>
+        <button class="btn-secondary" style="padding:4px 10px; font-size:12px;" onclick="toggleChangePassCard()">Close</button>
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items:end;">
+        <div>
+          <label style="font-size:13px;">Current Password</label>
+          <input type="password" id="curPass" placeholder="e.g. ANJ-001" style="margin-bottom:0;">
+        </div>
+        <div>
+          <label style="font-size:13px;">New Password (min 6 chars)</label>
+          <input type="password" id="newUserPass" placeholder="Enter new password" style="margin-bottom:0;">
+        </div>
+        <div>
+          <label style="font-size:13px;">Confirm New Password</label>
+          <input type="password" id="confirmUserPass" placeholder="Re-enter new password" style="margin-bottom:0;">
+        </div>
+        <div>
+          <button id="changePassBtn" class="btn-success" onclick="submitChangePassword()" style="width:100%;">Update Password</button>
+        </div>
       </div>
     </div>
 
@@ -133,9 +103,10 @@
     <!-- ADMIN STAFF ROLE ASSIGNMENT (ADMIN ONLY) -->
     <div id="adminStaffCard" class="card hidden">
       <h3 style="margin-top:0;">Assign HOD / Admin Access (@gujaratvidyapith.org)</h3>
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px;">
         <input type="email" id="staffEmail" placeholder="faculty@gujaratvidyapith.org" style="margin:0;">
         <input type="text" id="staffName" placeholder="Full Name" style="margin:0;">
+        <input type="text" id="staffPass" placeholder="Initial Password" style="margin:0;">
         <select id="staffRole" style="margin:0;">
           <option value="HOD">HOD</option>
           <option value="ADMIN">ADMIN</option>
@@ -219,35 +190,7 @@
 <script>
   const API_URL = 'https://script.google.com/a/macros/gujaratvidyapith.org/s/AKfycbxrMcBoTqEbVA2skbrYwhaJkZdT67a_iV6txhqbX-MkAROzKdHUn9B82WW_0h0CikqK/exec';
   const COURSE_MAX_SEM = { 'MCA': 4, 'MSC IT': 4, 'PGDCA': 2, 'BCA': 6 };
-  let CURRENT_AUTH_TAB = 'signin';
-  let VERIFIED_SIGNUP_TOKEN = '';
   let ALL_RECORDS = [];
-
-  function switchAuthTab(tab) {
-    CURRENT_AUTH_TAB = tab;
-    document.getElementById('tabSignIn').classList.toggle('active', tab === 'signin');
-    document.getElementById('tabSignUp').classList.toggle('active', tab === 'signup');
-    document.getElementById('signinPane').classList.toggle('hidden', tab !== 'signin');
-    document.getElementById('signupPane').classList.toggle('hidden', tab !== 'signup');
-    document.getElementById('authStatus').innerText = '';
-    if (tab === 'signup') updateRegSemesters();
-  }
-
-  function updateRegSemesters() {
-    const crs = document.getElementById('regCourse').value;
-    const max = COURSE_MAX_SEM[crs] || 4;
-    let html = '';
-    for (let i = 1; i <= max; i++) html += `<option value="${i}">Semester ${i}</option>`;
-    document.getElementById('regSemester').innerHTML = html;
-  }
-
-  function parseJwtPayload(token) {
-    const base64Url = token.split('.')[1];
-    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-    return JSON.parse(decodeURIComponent(atob(base64).split('').map(c =>
-      '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
-    ).join('')));
-  }
 
   async function apiCall(payload) {
     const res = await fetch(API_URL, {
@@ -260,139 +203,97 @@
     return data;
   }
 
-  async function sha256(str) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-
-  // Handles Google Sign-In button click for BOTH Sign-In and Sign-Up verification
-  async function handleGoogleCredential(response) {
-    const statusEl = document.getElementById('authStatus');
-    const claims = parseJwtPayload(response.credential);
-    const email = String(claims.email || '').toLowerCase().trim();
-
-    if (!email.endsWith('@gujaratvidyapith.org')) {
-      statusEl.style.color = '#dc2626';
-      statusEl.innerText = 'Access Denied: Only @gujaratvidyapith.org accounts are allowed.';
-      return;
-    }
-
-    // If user is on the Student Sign Up tab, populate & lock their verified Google email
-    if (CURRENT_AUTH_TAB === 'signup') {
-      VERIFIED_SIGNUP_TOKEN = response.credential;
-      document.getElementById('regEmail').value = email;
-      statusEl.style.color = '#16a34a';
-      statusEl.innerText = `Verified ${email}! Now enter your Course, Enrollment & Password below.`;
-      return;
-    }
-
-    // Otherwise, log them straight in
-    statusEl.style.color = '#2563eb';
-    statusEl.innerText = 'Signing in with Gujarat Vidyapith account...';
-    const res = await apiCall({ action: 'googleLogin', idToken: response.credential });
-    if (!res.success) {
-      statusEl.style.color = '#dc2626';
-      statusEl.innerText = res.error;
-      return;
-    }
-    localStorage.setItem('evt_v5_sess', JSON.stringify(res));
-    initApp();
-  }
-
-  async function studentSignUp() {
-    const statusEl = document.getElementById('authStatus');
-    const email = document.getElementById('regEmail').value.trim().toLowerCase();
-    const pass = document.getElementById('regPass').value;
-
-    if (!email.endsWith('@gujaratvidyapith.org') || !VERIFIED_SIGNUP_TOKEN) {
-      statusEl.style.color = '#dc2626';
-      statusEl.innerText = 'Please verify your @gujaratvidyapith.org Google account first.';
-      return;
-    }
-    if (pass.length < 6) {
-      statusEl.style.color = '#dc2626';
-      statusEl.innerText = 'Password must be at least 6 characters.';
-      return;
-    }
-
-    const btn = document.getElementById('regBtn');
-    btn.disabled = true; btn.innerText = 'Verifying Official Course Sheet...';
-
-    const res = await apiCall({
-      action: 'studentSignUp',
-      idToken: VERIFIED_SIGNUP_TOKEN,
-      email: email,
-      course: document.getElementById('regCourse').value,
-      semester: document.getElementById('regSemester').value,
-      enrollment: document.getElementById('regEnroll').value,
-      clientHash: await sha256(pass)
-    });
-
-    btn.disabled = false; btn.innerText = 'Complete Student Sign Up';
-    if (!res.success) {
-      statusEl.style.color = '#dc2626';
-      statusEl.innerText = res.error;
-      return;
-    }
-
-    alert(res.message);
-    document.getElementById('loginEmail').value = email;
-    switchAuthTab('signin');
-  }
-
-  async function passwordLogin() {
+  async function login() {
     const statusEl = document.getElementById('authStatus');
     const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-    const pass = document.getElementById('loginPass').value;
+    const password = document.getElementById('loginPass').value;
 
     if (!email.endsWith('@gujaratvidyapith.org')) {
-      statusEl.style.color = '#dc2626';
-      statusEl.innerText = 'Only @gujaratvidyapith.org email addresses can sign in.';
+      statusEl.innerText = 'Access denied: Please enter your @gujaratvidyapith.org email.';
+      return;
+    }
+    if (!password) {
+      statusEl.innerText = 'Please enter your password.';
       return;
     }
 
     const btn = document.getElementById('loginBtn');
-    btn.disabled = true; btn.innerText = 'Authenticating...';
-    const res = await apiCall({
-      action: 'passwordLogin',
-      email: email,
-      clientHash: await sha256(pass)
-    });
-    btn.disabled = false; btn.innerText = 'Sign In';
+    btn.disabled = true; btn.innerText = 'Signing In...';
+    statusEl.innerText = '';
 
-    if (!res.success) {
-      statusEl.style.color = '#dc2626';
-      statusEl.innerText = res.error;
-      return;
+    try {
+      const res = await apiCall({ action: 'login', email, password });
+      btn.disabled = false; btn.innerText = 'Sign In';
+
+      if (!res.success) {
+        statusEl.innerText = res.error;
+        return;
+      }
+      localStorage.setItem('evt_v6_sess', JSON.stringify(res));
+      initApp();
+    } catch (err) {
+      btn.disabled = false; btn.innerText = 'Sign In';
+      statusEl.innerText = 'Connection error: Ensure Apps Script is deployed as a New Version.';
     }
-    localStorage.setItem('evt_v5_sess', JSON.stringify(res));
-    initApp();
+  }
+
+  function toggleChangePassCard() {
+    document.getElementById('changePassCard').classList.toggle('hidden');
+  }
+
+  async function submitChangePassword() {
+    const cur = document.getElementById('curPass').value;
+    const nw  = document.getElementById('newUserPass').value;
+    const cnf = document.getElementById('confirmUserPass').value;
+
+    if (!cur || nw.length < 6) return alert('New password must be at least 6 characters.');
+    if (nw !== cnf) return alert('New password and confirm password do not match.');
+
+    const btn = document.getElementById('changePassBtn');
+    btn.disabled = true; btn.innerText = 'Updating...';
+    const sess = JSON.parse(localStorage.getItem('evt_v6_sess'));
+
+    const res = await apiCall({
+      action: 'changePassword',
+      token: sess.token,
+      currentPassword: cur,
+      newPassword: nw
+    });
+
+    btn.disabled = false; btn.innerText = 'Update Password';
+    alert(res.success ? res.message : res.error);
+    if (res.success) {
+      document.getElementById('curPass').value = '';
+      document.getElementById('newUserPass').value = '';
+      document.getElementById('confirmUserPass').value = '';
+      toggleChangePassCard();
+    }
   }
 
   async function logout() {
-    const sess = JSON.parse(localStorage.getItem('evt_v5_sess') || 'null');
+    const sess = JSON.parse(localStorage.getItem('evt_v6_sess') || 'null');
     if (sess) await apiCall({ action: 'logout', token: sess.token });
-    localStorage.removeItem('evt_v5_sess');
-    if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
+    localStorage.removeItem('evt_v6_sess');
     location.reload();
   }
 
-  function updateFormSemesters(forcedMax, defaultSem) {
+  function updateFormSemesters(forcedMax) {
     const courseVal = document.getElementById('course').value;
     const maxSem = forcedMax || COURSE_MAX_SEM[courseVal] || 6;
     const semSelect = document.getElementById('semester');
     let opts = '';
     for (let s = 1; s <= maxSem; s++) {
-      opts += `<option value="${s}" ${s === defaultSem ? 'selected' : ''}>Semester ${s}</option>`;
+      opts += `<option value="${s}">Semester ${s}</option>`;
     }
     semSelect.innerHTML = opts;
   }
 
   function initApp() {
-    const sess = JSON.parse(localStorage.getItem('evt_v5_sess') || 'null');
+    const sess = JSON.parse(localStorage.getItem('evt_v6_sess') || 'null');
     if (!sess) return;
     document.getElementById('loginCard').classList.add('hidden');
     document.getElementById('appArea').classList.remove('hidden');
+    document.getElementById('userNameBadge').innerText = sess.fullName;
     document.getElementById('userEmailBadge').innerText = sess.email;
     document.getElementById('roleBadge').innerText = sess.role;
     document.getElementById('deptBadge').innerText = sess.department;
@@ -409,7 +310,7 @@
         nameEl.value = sess.fullName; nameEl.readOnly = true;
         enrEl.value  = sess.enrollment; enrEl.readOnly = true;
         crsEl.value  = sess.course; crsEl.disabled = true;
-        updateFormSemesters(sess.maxSem, sess.semester);
+        updateFormSemesters(sess.maxSem);
       } else {
         updateFormSemesters();
       }
@@ -423,10 +324,11 @@
   async function addStaff() {
     const btn = document.getElementById('addStaffBtn');
     btn.disabled = true; btn.innerText = 'Saving...';
-    const sess = JSON.parse(localStorage.getItem('evt_v5_sess'));
+    const sess = JSON.parse(localStorage.getItem('evt_v6_sess'));
     const staffData = {
       email: document.getElementById('staffEmail').value,
       fullName: document.getElementById('staffName').value,
+      password: document.getElementById('staffPass').value,
       role: document.getElementById('staffRole').value,
       department: document.getElementById('staffDept').value
     };
@@ -464,7 +366,7 @@
   async function submitForm() {
     const btn = document.getElementById('submitBtn');
     btn.disabled = true; btn.innerText = 'Uploading & Verifying...';
-    const sess = JSON.parse(localStorage.getItem('evt_v5_sess'));
+    const sess = JSON.parse(localStorage.getItem('evt_v6_sess'));
     
     const teamMembers = [];
     if (document.getElementById('partType').value === 'Team') {
@@ -494,7 +396,7 @@
   }
 
   async function loadRecords() {
-    const sess = JSON.parse(localStorage.getItem('evt_v5_sess'));
+    const sess = JSON.parse(localStorage.getItem('evt_v6_sess'));
     const res = await apiCall({ action: 'getRecords', token: sess.token });
     if (!res.success) return;
     ALL_RECORDS = res.records;
@@ -509,7 +411,7 @@
   }
 
   function renderFilteredTable() {
-    const sess = JSON.parse(localStorage.getItem('evt_v5_sess'));
+    const sess = JSON.parse(localStorage.getItem('evt_v6_sess'));
     const q = document.getElementById('searchBox').value.toLowerCase();
     const crs = document.getElementById('courseFilter').value;
     const st = document.getElementById('statusFilter').value;
@@ -562,7 +464,7 @@
   }
 
   async function approve(submissionId) {
-    const sess = JSON.parse(localStorage.getItem('evt_v5_sess'));
+    const sess = JSON.parse(localStorage.getItem('evt_v6_sess'));
     const res = await apiCall({ action: 'updateStatus', token: sess.token, submissionId, status: 'APPROVED' });
     if (res.success) loadRecords();
     else alert(res.error);
@@ -571,7 +473,7 @@
   async function generateSlides() {
     const btn = document.getElementById('slidesBtn');
     btn.disabled = true; btn.innerText = 'Building Presentation...';
-    const sess = JSON.parse(localStorage.getItem('evt_v5_sess'));
+    const sess = JSON.parse(localStorage.getItem('evt_v6_sess'));
     const res = await apiCall({ action: 'generateSlides', token: sess.token });
     btn.disabled = false; btn.innerText = 'Generate Presentation Deck';
 
