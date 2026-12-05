@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Technical Event Portal</title>
+  <style>
+    :root { --primary: #2563eb; --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --border: #e2e8f0; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); max-width: 1100px; margin: 0 auto; padding: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); padding: 16px; border-radius: 10px; }
+    .kpi span { font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 600; }
+    .kpi h2 { margin: 6px 0 0; font-size: 26px; color: var(--primary); }
+    input, select, textarea { width: 100%; padding: 10px; margin: 6px 0 14px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+    button { background: var(--primary); color: #fff; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-success { background: #16a34a; }
+    .btn-danger { background: #dc2626; }
+    .btn-slides { background: #d97706; }
+    .hidden { display: none; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left; }
+    th { background: #f1f5f9; font-weight: 600; }
+    .pill { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .pill-APPROVED { background: #dcfce7; color: #166534; }
+    .pill-PENDING { background: #fef3c7; color: #92400e; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginCard" class="card" style="max-width: 420px; margin: 60px auto;">
+    <h2 style="margin-top:0;">Technical Event Portal</h2>
+    <p style="color:#64748b; font-size:14px;">Sign in with your institutional credentials</p>
+    <input type="email" id="loginEmail" placeholder="Institutional Email">
+    <input type="password" id="loginPass" placeholder="Password">
+    <button id="loginBtn" onclick="login()" style="width:100%;">Sign In</button>
+  </div>
+
+  <!-- MAIN PORTAL -->
+  <div id="appArea" class="hidden">
+    <div class="card toolbar" style="margin-bottom:20px;">
+      <div>
+        <strong style="font-size:18px;">Technical Event Management</strong>
+        <div style="font-size:13px; color:#64748b;">Role: <b id="roleBadge"></b> | Department: <b id="deptBadge"></b></div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button id="slidesBtn" class="btn-slides hidden" onclick="generateSlides()">Generate Presentation Deck</button>
+        <button class="btn-danger" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <!-- LIVE ANALYTICS KPIS -->
+    <div class="grid-4">
+      <div class="kpi"><span>Total Participations</span><h2 id="kpiTotal">0</h2></div>
+      <div class="kpi"><span>Verified / Approved</span><h2 id="kpiApproved">0</h2></div>
+      <div class="kpi"><span>Team Entries</span><h2 id="kpiTeams">0</h2></div>
+      <div class="kpi"><span>Positive Feedback</span><h2 id="kpiPositive">0%</h2></div>
+    </div>
+
+    <!-- ADMIN USER MANAGEMENT PANEL (ADMIN ONLY) -->
+    <div id="adminUserCard" class="card hidden">
+      <h3 style="margin-top:0;">Add New User (Student / HOD / Admin)</h3>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+        <input type="email" id="newEmail" placeholder="User Email" style="margin:0;">
+        <input type="text" id="newPass" placeholder="Temporary Password" style="margin:0;">
+        <select id="newRole" style="margin:0;">
+          <option value="STUDENT">STUDENT</option>
+          <option value="HOD">HOD</option>
+          <option value="ADMIN">ADMIN</option>
+        </select>
+        <input type="text" id="newDept" placeholder="Department (e.g. Computer)" style="margin:0;">
+        <input type="text" id="newEnroll" placeholder="Enrollment (Optional for HOD)" style="margin:0;">
+        <button id="createUserBtn" class="btn-success" onclick="createUser()">Create User</button>
+      </div>
+    </div>
+
+    <!-- SUBMISSION FORM (STUDENT / ADMIN) -->
+    <div id="formCard" class="card hidden">
+      <h3 style="margin-top:0;">Register Event Participation</h3>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+        <div><label>Student Name</label><input type="text" id="studentName"></div>
+        <div><label>Enrollment Number</label><input type="text" id="enrollment"></div>
+        <div><label>Course / Branch</label><input type="text" id="course" placeholder="e.g., Computer Science"></div>
+        <div><label>Semester</label>
+          <select id="semester">
+            <option value="1">Sem 1</option><option value="2">Sem 2</option><option value="3">Sem 3</option>
+            <option value="4">Sem 4</option><option value="5">Sem 5</option><option value="6">Sem 6</option>
+            <option value="7">Sem 7</option><option value="8">Sem 8</option>
+          </select>
+        </div>
+        <div><label>Event Name</label><input type="text" id="eventName"></div>
+        <div><label>Conducted By</label><input type="text" id="conductedBy" placeholder="Organizer / Institute"></div>
+        <div><label>Participation Mode</label>
+          <select id="partType" onchange="toggleTeam()">
+            <option value="Solo">Solo</option>
+            <option value="Team">Team</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="teamBox" class="hidden" style="background:#f8fafc; padding:14px; border-radius:8px; border:1px solid var(--border); margin-bottom:14px;">
+        <label>Total Team Size (Including Leader)</label>
+        <input type="number" id="teamSize" min="2" max="10" value="2" onchange="buildTeamInputs()" style="max-width:160px;">
+        <div id="teamInputs"></div>
+      </div>
+
+      <label>Event Feedback</label>
+      <textarea id="feedback" rows="2" placeholder="Share your experience, key learnings, or suggestions..."></textarea>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div><label>Certificate (PDF/JPG/PNG, Max 5MB)</label><input type="file" id="certFile" accept=".pdf,image/*"></div>
+        <div><label>Event Photo (JPG/PNG, Max 5MB)</label><input type="file" id="photoFile" accept="image/*"></div>
+      </div>
+      <button id="submitBtn" onclick="submitForm()">Submit Record</button>
+    </div>
+
+    <!-- RECORDS & FILTER TABLE -->
+    <div class="card">
+      <div class="toolbar">
+        <h3 style="margin:0;">Event Records (Technical__Data)</h3>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="searchBox" placeholder="Search name, enrollment, event..." onkeyup="renderFilteredTable()" style="margin:0; width:240px;">
+          <select id="statusFilter" onchange="renderFilteredTable()" style="margin:0; width:140px;">
+            <option value="ALL">All Status</option>
+            <option value="PENDING">Pending</option>
+            <option value="APPROVED">Approved</option>
+          </select>
+        </div>
+      </div>
+      <div id="tableWrap" style="overflow-x:auto;"></div>
+    </div>
+  </div>
+
+<script>
+  const API_URL = 'https://script.google.com/a/macros/gujaratvidyapith.org/s/AKfycbxrMcBoTqEbVA2skbrYwhaJkZdT67a_iV6txhqbX-MkAROzKdHUn9B82WW_0h0CikqK/exec';
+  let ALL_RECORDS = [];
+
+  async function apiCall(payload) {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data.code === 'AUTH_EXPIRED') logout();
+    return data;
+  }
+
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function login() {
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true; btn.innerText = 'Authenticating...';
+    try {
+      const email = document.getElementById('loginEmail').value;
+      const clientHash = await sha256(document.getElementById('loginPass').value);
+      const res = await apiCall({ action: 'login', email, clientHash });
+      btn.disabled = false; btn.innerText = 'Sign In';
+      if (!res.success) return alert(res.error);
+
+      localStorage.setItem('evt_v2_sess', JSON.stringify(res));
+      initApp();
+    } catch (err) {
+      btn.disabled = false; btn.innerText = 'Sign In';
+      alert('Connection error: Ensure your Apps Script Web App access is set to "Anyone".');
+    }
+  }
+
+  async function logout() {
+    const sess = JSON.parse(localStorage.getItem('evt_v2_sess') || 'null');
+    if (sess) await apiCall({ action: 'logout', token: sess.token });
+    localStorage.removeItem('evt_v2_sess');
+    location.reload();
+  }
+
+  function initApp() {
+    const sess = JSON.parse(localStorage.getItem('evt_v2_sess') || 'null');
+    if (!sess) return;
+    document.getElementById('loginCard').classList.add('hidden');
+    document.getElementById('appArea').classList.remove('hidden');
+    document.getElementById('roleBadge').innerText = sess.role;
+    document.getElementById('deptBadge').innerText = sess.department;
+
+    if (sess.role === 'ADMIN') {
+      document.getElementById('adminUserCard').classList.remove('hidden');
+    }
+    if (sess.role === 'STUDENT' || sess.role === 'ADMIN') {
+      document.getElementById('formCard').classList.remove('hidden');
+      if (sess.enrollment) document.getElementById('enrollment').value = sess.enrollment;
+    }
+    if (sess.role === 'HOD' || sess.role === 'ADMIN') {
+      document.getElementById('slidesBtn').classList.remove('hidden');
+    }
+    loadRecords();
+  }
+
+  async function createUser() {
+    const btn = document.getElementById('createUserBtn');
+    btn.disabled = true; btn.innerText = 'Saving...';
+    const sess = JSON.parse(localStorage.getItem('evt_v2_sess'));
+    const userData = {
+      email: document.getElementById('newEmail').value,
+      password: document.getElementById('newPass').value,
+      role: document.getElementById('newRole').value,
+      department: document.getElementById('newDept').value,
+      enrollment: document.getElementById('newEnroll').value
+    };
+    const res = await apiCall({ action: 'createUser', token: sess.token, userData });
+    btn.disabled = false; btn.innerText = 'Create User';
+    alert(res.success ? 'User account created!' : res.error);
+    if (res.success) {
+      document.getElementById('newEmail').value = '';
+      document.getElementById('newPass').value = '';
+      document.getElementById('newEnroll').value = '';
+    }
+  }
+
+  function toggleTeam() {
+    const isTeam = document.getElementById('partType').value === 'Team';
+    document.getElementById('teamBox').classList.toggle('hidden', !isTeam);
+    if (isTeam) buildTeamInputs();
+  }
+
+  function buildTeamInputs() {
+    const n = parseInt(document.getElementById('teamSize').value) || 2;
+    let html = '';
+    for (let i = 1; i <= n; i++) {
+      html += `<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+        <input class="tm-e" placeholder="Member ${i} Enrollment">
+        <input class="tm-n" placeholder="Member ${i} Name">
+        <input class="tm-r" placeholder="Role (e.g. Lead/Dev)">
+      </div>`;
+    }
+    document.getElementById('teamInputs').innerHTML = html;
+  }
+
+  const toBase64 = f => new Promise(r => {
+    if (!f) return r(null);
+    const reader = new FileReader();
+    reader.onload = () => r({ name: f.name, type: f.type, data: reader.result });
+    reader.readAsDataURL(f);
+  });
+
+  async function submitForm() {
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true; btn.innerText = 'Uploading & Verifying...';
+    const sess = JSON.parse(localStorage.getItem('evt_v2_sess'));
+    
+    const teamMembers = [];
+    if (document.getElementById('partType').value === 'Team') {
+      const es = document.querySelectorAll('.tm-e'), ns = document.querySelectorAll('.tm-n'), rs = document.querySelectorAll('.tm-r');
+      for (let i = 0; i < es.length; i++) teamMembers.push({ enrollment: es[i].value, name: ns[i].value, role: rs[i].value });
+    }
+
+    const payload = {
+      studentName: document.getElementById('studentName').value,
+      enrollment: document.getElementById('enrollment').value,
+      course: document.getElementById('course').value,
+      semester: document.getElementById('semester').value,
+      eventName: document.getElementById('eventName').value,
+      conductedBy: document.getElementById('conductedBy').value,
+      participationType: document.getElementById('partType').value,
+      teamSize: document.getElementById('teamSize').value,
+      teamMembers,
+      feedback: document.getElementById('feedback').value,
+      certFile: await toBase64(document.getElementById('certFile').files[0]),
+      photoFile: await toBase64(document.getElementById('photoFile').files[0])
+    };
+
+    const res = await apiCall({ action: 'submitEvent', token: sess.token, payload });
+    btn.disabled = false; btn.innerText = 'Submit Record';
+    alert(res.success ? 'Submitted! ID: ' + res.submissionId : res.error);
+    if (res.success) loadRecords();
+  }
+
+  async function loadRecords() {
+    const sess = JSON.parse(localStorage.getItem('evt_v2_sess'));
+    const res = await apiCall({ action: 'getRecords', token: sess.token });
+    if (!res.success) return;
+    ALL_RECORDS = res.records;
+
+    document.getElementById('kpiTotal').innerText = ALL_RECORDS.length;
+    document.getElementById('kpiApproved').innerText = ALL_RECORDS.filter(r => r[16] === 'APPROVED').length;
+    document.getElementById('kpiTeams').innerText = ALL_RECORDS.filter(r => r[9] === 'Team').length;
+    const pos = ALL_RECORDS.filter(r => r[13] === 'Positive').length;
+    document.getElementById('kpiPositive').innerText = ALL_RECORDS.length ? Math.round((pos / ALL_RECORDS.length) * 100) + '%' : '0%';
+
+    renderFilteredTable();
+  }
+
+  function renderFilteredTable() {
+    const sess = JSON.parse(localStorage.getItem('evt_v2_sess'));
+    const q = document.getElementById('searchBox').value.toLowerCase();
+    const st = document.getElementById('statusFilter').value;
+
+    const filtered = ALL_RECORDS.filter(r => {
+      const matchStatus = st === 'ALL' || r[16] === st;
+      const matchQuery = `${r[1]} ${r[3]} ${r[4]} ${r[7]} ${r[8]}`.toLowerCase().includes(q);
+      return matchStatus && matchQuery;
+    });
+
+    let html = `<table><tr>
+      <th>ID</th><th>Student</th><th>Enrollment</th><th>Course / Sem</th>
+      <th>Event & Organizer</th><th>Mode & Team</th><th>Sentiment</th><th>Files</th><th>Status</th><th>Action</th>
+    </tr>`;
+
+    filtered.forEach(r => {
+      let teamInfo = r[9];
+      if (r[9] === 'Team') {
+        try {
+          const members = JSON.parse(r[11]);
+          teamInfo += ` (${r[10]}): ` + members.map(m => `${m.name} [${m.role}]`).join(', ');
+        } catch(e) {}
+      }
+
+      const files = [
+        r[14] ? `<a href="${r[14]}" target="_blank">Cert</a>` : '',
+        r[15] ? `<a href="${r[15]}" target="_blank">Photo</a>` : ''
+      ].filter(Boolean).join(' | ');
+
+      const actionBtn = ((sess.role === 'HOD' || sess.role === 'ADMIN') && r[16] !== 'APPROVED')
+        ? `<button class="btn-success" style="padding:5px 10px; font-size:12px;" onclick="approve('${r[1]}')">Verify</button>`
+        : '-';
+
+      html += `<tr>
+        <td><b>${r[1]}</b></td>
+        <td>${r[3]}</td>
+        <td>${r[4]}</td>
+        <td>${r[5]} (Sem ${r[6]})</td>
+        <td><b>${r[7]}</b><br><small style="color:#64748b;">by ${r[8]}</small></td>
+        <td><small>${teamInfo}</small></td>
+        <td>${r[13]}</td>
+        <td>${files || '-'}</td>
+        <td><span class="pill pill-${r[16]}">${r[16]}</span></td>
+        <td>${actionBtn}</td>
+      </tr>`;
+    });
+
+    document.getElementById('tableWrap').innerHTML = html + '</table>';
+  }
+
+  async function approve(submissionId) {
+    const sess = JSON.parse(localStorage.getItem('evt_v2_sess'));
+    const res = await apiCall({ action: 'updateStatus', token: sess.token, submissionId, status: 'APPROVED' });
+    if (res.success) loadRecords();
+    else alert(res.error);
+  }
+
+  async function generateSlides() {
+    const btn = document.getElementById('slidesBtn');
+    btn.disabled = true; btn.innerText = 'Building Presentation...';
+    const sess = JSON.parse(localStorage.getItem('evt_v2_sess'));
+    const res = await apiCall({ action: 'generateSlides', token: sess.token });
+    btn.disabled = false; btn.innerText = 'Generate Presentation Deck';
+
+    if (res.success) window.open(res.slideUrl, '_blank');
+    else alert(res.error);
+  }
+
+  window.onload = initApp;
+</script>
+</body>
+</html>
