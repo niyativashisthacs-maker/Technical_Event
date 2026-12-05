@@ -3,16 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Technical Event Portal</title>
+  <title>Gujarat Vidyapith — Technical Event Portal</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root { --primary: #2563eb; --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --border: #e2e8f0; }
-    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); max-width: 1100px; margin: 0 auto; padding: 20px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); max-width: 1120px; margin: 0 auto; padding: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 22px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
     .kpi { background: var(--card); border: 1px solid var(--border); padding: 16px; border-radius: 10px; }
     .kpi span { font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 600; }
     .kpi h2 { margin: 6px 0 0; font-size: 26px; color: var(--primary); }
     input, select, textarea { width: 100%; padding: 10px; margin: 6px 0 14px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+    input[readonly], select:disabled { background: #f1f5f9; color: #475569; cursor: not-allowed; font-weight: 600; }
     button { background: var(--primary); color: #fff; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-success { background: #16a34a; }
@@ -30,13 +32,33 @@
 </head>
 <body>
 
-  <!-- LOGIN VIEW -->
-  <div id="loginCard" class="card" style="max-width: 420px; margin: 60px auto;">
+  <!-- GOOGLE SIGN-IN CARD -->
+  <div id="loginCard" class="card" style="max-width: 440px; margin: 70px auto; text-align: center;">
     <h2 style="margin-top:0;">Technical Event Portal</h2>
-    <p style="color:#64748b; font-size:14px;">Sign in with your institutional credentials</p>
-    <input type="email" id="loginEmail" placeholder="Institutional Email">
-    <input type="password" id="loginPass" placeholder="Password">
-    <button id="loginBtn" onclick="login()" style="width:100%;">Sign In</button>
+    <p style="color:#64748b; font-size:14px; margin-bottom:24px;">
+      Department of Computer Science — Gujarat Vidyapith<br>
+      <small>Supported Courses: MCA (1–4) | MSC IT (1–4) | PGDCA (1–2) | BCA (1–6)</small>
+    </p>
+
+    <div id="g_id_onload"
+         data-client_id="YOUR_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com"
+         data-context="signin"
+         data-ux_mode="popup"
+         data-hd="gujaratvidyapith.org"
+         data-callback="handleGoogleCredential"
+         data-auto_prompt="false">
+    </div>
+    <div style="display:flex; justify-content:center;">
+      <div class="g_id_signin"
+           data-type="standard"
+           data-shape="rectangular"
+           data-theme="filled_blue"
+           data-text="signin_with"
+           data-size="large"
+           data-logo_alignment="left">
+      </div>
+    </div>
+    <p id="authStatus" style="font-size:13px; color:#2563eb; margin-top:16px;"></p>
   </div>
 
   <!-- MAIN PORTAL -->
@@ -44,7 +66,9 @@
     <div class="card toolbar" style="margin-bottom:20px;">
       <div>
         <strong style="font-size:18px;">Technical Event Management</strong>
-        <div style="font-size:13px; color:#64748b;">Role: <b id="roleBadge"></b> | Department: <b id="deptBadge"></b></div>
+        <div style="font-size:13px; color:#64748b;">
+          Signed in as: <b id="userEmailBadge"></b> | Role: <b id="roleBadge"></b> | Scope: <b id="deptBadge"></b>
+        </div>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <button id="slidesBtn" class="btn-slides hidden" onclick="generateSlides()">Generate Presentation Deck</button>
@@ -60,20 +84,24 @@
       <div class="kpi"><span>Positive Feedback</span><h2 id="kpiPositive">0%</h2></div>
     </div>
 
-    <!-- ADMIN USER MANAGEMENT PANEL (ADMIN ONLY) -->
-    <div id="adminUserCard" class="card hidden">
-      <h3 style="margin-top:0;">Add New User (Student / HOD / Admin)</h3>
+    <!-- ADMIN STAFF ROLE ASSIGNMENT (ADMIN ONLY) -->
+    <div id="adminStaffCard" class="card hidden">
+      <h3 style="margin-top:0;">Assign HOD / Admin Access (@gujaratvidyapith.org)</h3>
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
-        <input type="email" id="newEmail" placeholder="User Email" style="margin:0;">
-        <input type="text" id="newPass" placeholder="Temporary Password" style="margin:0;">
-        <select id="newRole" style="margin:0;">
-          <option value="STUDENT">STUDENT</option>
+        <input type="email" id="staffEmail" placeholder="faculty@gujaratvidyapith.org" style="margin:0;">
+        <input type="text" id="staffName" placeholder="Full Name" style="margin:0;">
+        <select id="staffRole" style="margin:0;">
           <option value="HOD">HOD</option>
           <option value="ADMIN">ADMIN</option>
         </select>
-        <input type="text" id="newDept" placeholder="Department (e.g. Computer)" style="margin:0;">
-        <input type="text" id="newEnroll" placeholder="Enrollment (Optional for HOD)" style="margin:0;">
-        <button id="createUserBtn" class="btn-success" onclick="createUser()">Create User</button>
+        <select id="staffDept" style="margin:0;">
+          <option value="ALL">ALL Courses</option>
+          <option value="MCA">MCA</option>
+          <option value="MSC IT">MSC IT</option>
+          <option value="PGDCA">PGDCA</option>
+          <option value="BCA">BCA</option>
+        </select>
+        <button id="addStaffBtn" class="btn-success" onclick="addStaff()">Grant Access</button>
       </div>
     </div>
 
@@ -83,14 +111,15 @@
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
         <div><label>Student Name</label><input type="text" id="studentName"></div>
         <div><label>Enrollment Number</label><input type="text" id="enrollment"></div>
-        <div><label>Course / Branch</label><input type="text" id="course" placeholder="e.g., Computer Science"></div>
-        <div><label>Semester</label>
-          <select id="semester">
-            <option value="1">Sem 1</option><option value="2">Sem 2</option><option value="3">Sem 3</option>
-            <option value="4">Sem 4</option><option value="5">Sem 5</option><option value="6">Sem 6</option>
-            <option value="7">Sem 7</option><option value="8">Sem 8</option>
+        <div><label>Course</label>
+          <select id="course" onchange="updateSemesterOptions()">
+            <option value="MCA">MCA (Sem 1–4)</option>
+            <option value="MSC IT">MSC IT (Sem 1–4)</option>
+            <option value="PGDCA">PGDCA (Sem 1–2)</option>
+            <option value="BCA">BCA (Sem 1–6)</option>
           </select>
         </div>
+        <div><label>Semester</label><select id="semester"></select></div>
         <div><label>Event Name</label><input type="text" id="eventName"></div>
         <div><label>Conducted By</label><input type="text" id="conductedBy" placeholder="Organizer / Institute"></div>
         <div><label>Participation Mode</label>
@@ -121,9 +150,16 @@
     <div class="card">
       <div class="toolbar">
         <h3 style="margin:0;">Event Records (Technical__Data)</h3>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="searchBox" placeholder="Search name, enrollment, event..." onkeyup="renderFilteredTable()" style="margin:0; width:240px;">
-          <select id="statusFilter" onchange="renderFilteredTable()" style="margin:0; width:140px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="searchBox" placeholder="Search name, enrollment, event..." onkeyup="renderFilteredTable()" style="margin:0; width:220px;">
+          <select id="courseFilter" onchange="renderFilteredTable()" style="margin:0; width:130px;">
+            <option value="ALL">All Courses</option>
+            <option value="MCA">MCA</option>
+            <option value="MSC IT">MSC IT</option>
+            <option value="PGDCA">PGDCA</option>
+            <option value="BCA">BCA</option>
+          </select>
+          <select id="statusFilter" onchange="renderFilteredTable()" style="margin:0; width:130px;">
             <option value="ALL">All Status</option>
             <option value="PENDING">Pending</option>
             <option value="APPROVED">Approved</option>
@@ -136,6 +172,7 @@
 
 <script>
   const API_URL = 'https://script.google.com/a/macros/gujaratvidyapith.org/s/AKfycbxrMcBoTqEbVA2skbrYwhaJkZdT67a_iV6txhqbX-MkAROzKdHUn9B82WW_0h0CikqK/exec';
+  const COURSE_MAX_SEM = { 'MCA': 4, 'MSC IT': 4, 'PGDCA': 2, 'BCA': 6 };
   let ALL_RECORDS = [];
 
   async function apiCall(payload) {
@@ -149,50 +186,69 @@
     return data;
   }
 
-  async function sha256(str) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-
-  async function login() {
-    const btn = document.getElementById('loginBtn');
-    btn.disabled = true; btn.innerText = 'Authenticating...';
+  async function handleGoogleCredential(response) {
+    const statusEl = document.getElementById('authStatus');
+    statusEl.style.color = '#2563eb';
+    statusEl.innerText = 'Verifying @gujaratvidyapith.org account against course sheets...';
     try {
-      const email = document.getElementById('loginEmail').value;
-      const clientHash = await sha256(document.getElementById('loginPass').value);
-      const res = await apiCall({ action: 'login', email, clientHash });
-      btn.disabled = false; btn.innerText = 'Sign In';
-      if (!res.success) return alert(res.error);
-
-      localStorage.setItem('evt_v2_sess', JSON.stringify(res));
+      const res = await apiCall({ action: 'googleLogin', idToken: response.credential });
+      if (!res.success) {
+        statusEl.style.color = '#dc2626';
+        statusEl.innerText = res.error;
+        return;
+      }
+      localStorage.setItem('evt_v4_sess', JSON.stringify(res));
       initApp();
     } catch (err) {
-      btn.disabled = false; btn.innerText = 'Sign In';
-      alert('Connection error: Ensure your Apps Script Web App access is set to "Anyone".');
+      statusEl.style.color = '#dc2626';
+      statusEl.innerText = 'Network error connecting to Apps Script.';
     }
   }
 
   async function logout() {
-    const sess = JSON.parse(localStorage.getItem('evt_v2_sess') || 'null');
+    const sess = JSON.parse(localStorage.getItem('evt_v4_sess') || 'null');
     if (sess) await apiCall({ action: 'logout', token: sess.token });
-    localStorage.removeItem('evt_v2_sess');
+    localStorage.removeItem('evt_v4_sess');
+    if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
     location.reload();
   }
 
+  function updateSemesterOptions(forcedMax) {
+    const courseVal = document.getElementById('course').value;
+    const maxSem = forcedMax || COURSE_MAX_SEM[courseVal] || 6;
+    const semSelect = document.getElementById('semester');
+    let opts = '';
+    for (let s = 1; s <= maxSem; s++) {
+      opts += `<option value="${s}">Semester ${s}</option>`;
+    }
+    semSelect.innerHTML = opts;
+  }
+
   function initApp() {
-    const sess = JSON.parse(localStorage.getItem('evt_v2_sess') || 'null');
+    const sess = JSON.parse(localStorage.getItem('evt_v4_sess') || 'null');
     if (!sess) return;
     document.getElementById('loginCard').classList.add('hidden');
     document.getElementById('appArea').classList.remove('hidden');
+    document.getElementById('userEmailBadge').innerText = sess.email;
     document.getElementById('roleBadge').innerText = sess.role;
     document.getElementById('deptBadge').innerText = sess.department;
 
     if (sess.role === 'ADMIN') {
-      document.getElementById('adminUserCard').classList.remove('hidden');
+      document.getElementById('adminStaffCard').classList.remove('hidden');
     }
     if (sess.role === 'STUDENT' || sess.role === 'ADMIN') {
       document.getElementById('formCard').classList.remove('hidden');
-      if (sess.enrollment) document.getElementById('enrollment').value = sess.enrollment;
+      if (sess.role === 'STUDENT') {
+        const nameEl = document.getElementById('studentName');
+        const enrEl  = document.getElementById('enrollment');
+        const crsEl  = document.getElementById('course');
+        nameEl.value = sess.fullName; nameEl.readOnly = true;
+        enrEl.value  = sess.enrollment; enrEl.readOnly = true;
+        crsEl.value  = sess.course; crsEl.disabled = true;
+        updateSemesterOptions(sess.maxSem);
+      } else {
+        updateSemesterOptions();
+      }
     }
     if (sess.role === 'HOD' || sess.role === 'ADMIN') {
       document.getElementById('slidesBtn').classList.remove('hidden');
@@ -200,25 +256,19 @@
     loadRecords();
   }
 
-  async function createUser() {
-    const btn = document.getElementById('createUserBtn');
+  async function addStaff() {
+    const btn = document.getElementById('addStaffBtn');
     btn.disabled = true; btn.innerText = 'Saving...';
-    const sess = JSON.parse(localStorage.getItem('evt_v2_sess'));
-    const userData = {
-      email: document.getElementById('newEmail').value,
-      password: document.getElementById('newPass').value,
-      role: document.getElementById('newRole').value,
-      department: document.getElementById('newDept').value,
-      enrollment: document.getElementById('newEnroll').value
+    const sess = JSON.parse(localStorage.getItem('evt_v4_sess'));
+    const staffData = {
+      email: document.getElementById('staffEmail').value,
+      fullName: document.getElementById('staffName').value,
+      role: document.getElementById('staffRole').value,
+      department: document.getElementById('staffDept').value
     };
-    const res = await apiCall({ action: 'createUser', token: sess.token, userData });
-    btn.disabled = false; btn.innerText = 'Create User';
-    alert(res.success ? 'User account created!' : res.error);
-    if (res.success) {
-      document.getElementById('newEmail').value = '';
-      document.getElementById('newPass').value = '';
-      document.getElementById('newEnroll').value = '';
-    }
+    const res = await apiCall({ action: 'addStaffRole', token: sess.token, staffData });
+    btn.disabled = false; btn.innerText = 'Grant Access';
+    alert(res.success ? 'Staff role assigned!' : res.error);
   }
 
   function toggleTeam() {
@@ -250,7 +300,7 @@
   async function submitForm() {
     const btn = document.getElementById('submitBtn');
     btn.disabled = true; btn.innerText = 'Uploading & Verifying...';
-    const sess = JSON.parse(localStorage.getItem('evt_v2_sess'));
+    const sess = JSON.parse(localStorage.getItem('evt_v4_sess'));
     
     const teamMembers = [];
     if (document.getElementById('partType').value === 'Team') {
@@ -280,7 +330,7 @@
   }
 
   async function loadRecords() {
-    const sess = JSON.parse(localStorage.getItem('evt_v2_sess'));
+    const sess = JSON.parse(localStorage.getItem('evt_v4_sess'));
     const res = await apiCall({ action: 'getRecords', token: sess.token });
     if (!res.success) return;
     ALL_RECORDS = res.records;
@@ -295,18 +345,20 @@
   }
 
   function renderFilteredTable() {
-    const sess = JSON.parse(localStorage.getItem('evt_v2_sess'));
+    const sess = JSON.parse(localStorage.getItem('evt_v4_sess'));
     const q = document.getElementById('searchBox').value.toLowerCase();
+    const crs = document.getElementById('courseFilter').value;
     const st = document.getElementById('statusFilter').value;
 
     const filtered = ALL_RECORDS.filter(r => {
       const matchStatus = st === 'ALL' || r[16] === st;
+      const matchCourse = crs === 'ALL' || String(r[5]).toUpperCase() === crs;
       const matchQuery = `${r[1]} ${r[3]} ${r[4]} ${r[7]} ${r[8]}`.toLowerCase().includes(q);
-      return matchStatus && matchQuery;
+      return matchStatus && matchCourse && matchQuery;
     });
 
     let html = `<table><tr>
-      <th>ID</th><th>Student</th><th>Enrollment</th><th>Course / Sem</th>
+      <th>ID</th><th>Student</th><th>Enrollment</th><th>Course & Sem</th>
       <th>Event & Organizer</th><th>Mode & Team</th><th>Sentiment</th><th>Files</th><th>Status</th><th>Action</th>
     </tr>`;
 
@@ -332,7 +384,7 @@
         <td><b>${r[1]}</b></td>
         <td>${r[3]}</td>
         <td>${r[4]}</td>
-        <td>${r[5]} (Sem ${r[6]})</td>
+        <td><b>${r[5]}</b> (Sem ${r[6]})</td>
         <td><b>${r[7]}</b><br><small style="color:#64748b;">by ${r[8]}</small></td>
         <td><small>${teamInfo}</small></td>
         <td>${r[13]}</td>
@@ -346,7 +398,7 @@
   }
 
   async function approve(submissionId) {
-    const sess = JSON.parse(localStorage.getItem('evt_v2_sess'));
+    const sess = JSON.parse(localStorage.getItem('evt_v4_sess'));
     const res = await apiCall({ action: 'updateStatus', token: sess.token, submissionId, status: 'APPROVED' });
     if (res.success) loadRecords();
     else alert(res.error);
@@ -355,7 +407,7 @@
   async function generateSlides() {
     const btn = document.getElementById('slidesBtn');
     btn.disabled = true; btn.innerText = 'Building Presentation...';
-    const sess = JSON.parse(localStorage.getItem('evt_v2_sess'));
+    const sess = JSON.parse(localStorage.getItem('evt_v4_sess'));
     const res = await apiCall({ action: 'generateSlides', token: sess.token });
     btn.disabled = false; btn.innerText = 'Generate Presentation Deck';
 
