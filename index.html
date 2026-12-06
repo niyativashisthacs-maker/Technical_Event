@@ -28,6 +28,17 @@
     .pill { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .pill-APPROVED { background: #dcfce7; color: #166534; }
     .pill-PENDING { background: #fef3c7; color: #92400e; }
+
+    /* Password Show/Hide Wrapper */
+    .pass-wrap { position: relative; display: flex; align-items: center; margin: 6px 0 14px; }
+    .pass-wrap input { margin: 0; padding-right: 42px; }
+    .pass-wrap.no-margin { margin: 0; }
+    .eye-btn {
+      position: absolute; right: 8px; background: transparent; color: #64748b;
+      border: none; padding: 4px; cursor: pointer; display: flex; align-items: center;
+      justify-content: center; border-radius: 4px;
+    }
+    .eye-btn:hover { color: var(--primary); background: #f1f5f9; }
   </style>
 </head>
 <body>
@@ -45,7 +56,10 @@
     <input type="email" id="loginEmail" placeholder="2601304500011@gujaratvidyapith.org" autocomplete="username">
 
     <label style="font-size:13px; font-weight:600;">Password</label>
-    <input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter') login()">
+    <div class="pass-wrap">
+      <input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter') login()">
+      <button type="button" class="eye-btn" onclick="togglePass('loginPass', this)" title="Show or Hide Password" aria-label="Toggle password visibility"></button>
+    </div>
 
     <button id="loginBtn" onclick="login()" style="width:100%; margin-top:4px;">Sign In</button>
     <p id="authStatus" style="font-size:13px; color:#dc2626; text-align:center; margin-top:14px;"></p>
@@ -76,15 +90,24 @@
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items:end;">
         <div>
           <label style="font-size:13px;">Current Password</label>
-          <input type="password" id="curPass" placeholder="Enter current password" style="margin-bottom:0;">
+          <div class="pass-wrap no-margin">
+            <input type="password" id="curPass" placeholder="Enter current password">
+            <button type="button" class="eye-btn" onclick="togglePass('curPass', this)" title="Show or Hide Password"></button>
+          </div>
         </div>
         <div>
           <label style="font-size:13px;">New Password (min 6 chars)</label>
-          <input type="password" id="newUserPass" placeholder="Enter new password" style="margin-bottom:0;">
+          <div class="pass-wrap no-margin">
+            <input type="password" id="newUserPass" placeholder="Enter new password">
+            <button type="button" class="eye-btn" onclick="togglePass('newUserPass', this)" title="Show or Hide Password"></button>
+          </div>
         </div>
         <div>
           <label style="font-size:13px;">Confirm New Password</label>
-          <input type="password" id="confirmUserPass" placeholder="Re-enter new password" style="margin-bottom:0;">
+          <div class="pass-wrap no-margin">
+            <input type="password" id="confirmUserPass" placeholder="Re-enter new password">
+            <button type="button" class="eye-btn" onclick="togglePass('confirmUserPass', this)" title="Show or Hide Password"></button>
+          </div>
         </div>
         <div>
           <button id="changePassBtn" class="btn-success" onclick="submitChangePassword()" style="width:100%;">Update Password</button>
@@ -106,7 +129,10 @@
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px;">
         <input type="email" id="staffEmail" placeholder="faculty@gujaratvidyapith.org" style="margin:0;">
         <input type="text" id="staffName" placeholder="Full Name" style="margin:0;">
-        <input type="text" id="staffPass" placeholder="Initial Password" style="margin:0;">
+        <div class="pass-wrap no-margin">
+          <input type="password" id="staffPass" placeholder="Initial Password">
+          <button type="button" class="eye-btn" onclick="togglePass('staffPass', this)" title="Show or Hide Password"></button>
+        </div>
         <select id="staffRole" style="margin:0;">
           <option value="HOD">HOD</option>
           <option value="ADMIN">ADMIN</option>
@@ -191,6 +217,22 @@
   const API_URL = 'https://script.google.com/macros/s/AKfycbxrMcBoTqEbVA2skbrYwhaJkZdT67a_iV6txhqbX-MkAROzKdHUn9B82WW_0h0CikqK/exec';
   const COURSE_MAX_SEM = { 'MCA': 4, 'MSC IT': 4, 'PGDCA': 2, 'BCA': 6 };
   let ALL_RECORDS = [];
+
+  const EYE_SHOW_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+  const EYE_HIDE_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+
+  function togglePass(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const isHidden = input.type === 'password';
+    input.type = isHidden ? 'text' : 'password';
+    btn.innerHTML = isHidden ? EYE_HIDE_SVG : EYE_SHOW_SVG;
+  }
+
+  function initEyeIcons() {
+    document.querySelectorAll('.eye-btn').forEach(btn => {
+      btn.innerHTML = EYE_SHOW_SVG;
+    });
+  }
 
   async function apiCall(payload) {
     const res = await fetch(API_URL, {
@@ -291,6 +333,7 @@
   }
 
   function initApp() {
+    initEyeIcons();
     const sess = JSON.parse(localStorage.getItem('evt_v7_sess') || 'null');
     if (!sess) return;
     document.getElementById('loginCard').classList.add('hidden');
