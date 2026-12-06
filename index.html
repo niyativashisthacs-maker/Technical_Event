@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gujarat Vidyapith — Technical Event Portal</title>
@@ -43,7 +42,7 @@
     </div>
 
     <label style="font-size:13px; font-weight:600;">Gujarat Vidyapith Email</label>
-    <input type="email" id="loginEmail" placeholder="260130450001@gujaratvidyapith.org" autocomplete="username">
+    <input type="email" id="loginEmail" placeholder="2601304500011@gujaratvidyapith.org" autocomplete="username">
 
     <label style="font-size:13px; font-weight:600;">Password</label>
     <input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter') login()">
@@ -77,7 +76,7 @@
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items:end;">
         <div>
           <label style="font-size:13px;">Current Password</label>
-          <input type="password" id="curPass" placeholder="e.g. ANJ-001" style="margin-bottom:0;">
+          <input type="password" id="curPass" placeholder="Enter current password" style="margin-bottom:0;">
         </div>
         <div>
           <label style="font-size:13px;">New Password (min 6 chars)</label>
@@ -189,7 +188,7 @@
   </div>
 
 <script>
-  const API_URL = 'https://script.google.com/a/macros/gujaratvidyapith.org/s/AKfycbxrMcBoTqEbVA2skbrYwhaJkZdT67a_iV6txhqbX-MkAROzKdHUn9B82WW_0h0CikqK/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxrMcBoTqEbVA2skbrYwhaJkZdT67a_iV6txhqbX-MkAROzKdHUn9B82WW_0h0CikqK/exec';
   const COURSE_MAX_SEM = { 'MCA': 4, 'MSC IT': 4, 'PGDCA': 2, 'BCA': 6 };
   let ALL_RECORDS = [];
 
@@ -230,11 +229,11 @@
         statusEl.innerText = res.error;
         return;
       }
-      localStorage.setItem('evt_v6_sess', JSON.stringify(res));
+      localStorage.setItem('evt_v7_sess', JSON.stringify(res));
       initApp();
     } catch (err) {
       btn.disabled = false; btn.innerText = 'Sign In';
-      statusEl.innerText = 'Connection error: Ensure Apps Script is deployed as a New Version.';
+      statusEl.innerText = 'Connection error: Ensure Apps Script is deployed as a New Version with access set to Anyone.';
     }
   }
 
@@ -252,7 +251,7 @@
 
     const btn = document.getElementById('changePassBtn');
     btn.disabled = true; btn.innerText = 'Updating...';
-    const sess = JSON.parse(localStorage.getItem('evt_v6_sess'));
+    const sess = JSON.parse(localStorage.getItem('evt_v7_sess'));
 
     const res = await apiCall({
       action: 'changePassword',
@@ -272,9 +271,11 @@
   }
 
   async function logout() {
-    const sess = JSON.parse(localStorage.getItem('evt_v6_sess') || 'null');
-    if (sess) await apiCall({ action: 'logout', token: sess.token });
-    localStorage.removeItem('evt_v6_sess');
+    const sess = JSON.parse(localStorage.getItem('evt_v7_sess') || 'null');
+    if (sess) {
+      try { await apiCall({ action: 'logout', token: sess.token }); } catch (e) {}
+    }
+    localStorage.removeItem('evt_v7_sess');
     location.reload();
   }
 
@@ -290,7 +291,7 @@
   }
 
   function initApp() {
-    const sess = JSON.parse(localStorage.getItem('evt_v6_sess') || 'null');
+    const sess = JSON.parse(localStorage.getItem('evt_v7_sess') || 'null');
     if (!sess) return;
     document.getElementById('loginCard').classList.add('hidden');
     document.getElementById('appArea').classList.remove('hidden');
@@ -325,7 +326,7 @@
   async function addStaff() {
     const btn = document.getElementById('addStaffBtn');
     btn.disabled = true; btn.innerText = 'Saving...';
-    const sess = JSON.parse(localStorage.getItem('evt_v6_sess'));
+    const sess = JSON.parse(localStorage.getItem('evt_v7_sess'));
     const staffData = {
       email: document.getElementById('staffEmail').value,
       fullName: document.getElementById('staffName').value,
@@ -367,7 +368,7 @@
   async function submitForm() {
     const btn = document.getElementById('submitBtn');
     btn.disabled = true; btn.innerText = 'Uploading & Verifying...';
-    const sess = JSON.parse(localStorage.getItem('evt_v6_sess'));
+    const sess = JSON.parse(localStorage.getItem('evt_v7_sess'));
     
     const teamMembers = [];
     if (document.getElementById('partType').value === 'Team') {
@@ -397,7 +398,7 @@
   }
 
   async function loadRecords() {
-    const sess = JSON.parse(localStorage.getItem('evt_v6_sess'));
+    const sess = JSON.parse(localStorage.getItem('evt_v7_sess'));
     const res = await apiCall({ action: 'getRecords', token: sess.token });
     if (!res.success) return;
     ALL_RECORDS = res.records;
@@ -412,7 +413,7 @@
   }
 
   function renderFilteredTable() {
-    const sess = JSON.parse(localStorage.getItem('evt_v6_sess'));
+    const sess = JSON.parse(localStorage.getItem('evt_v7_sess'));
     const q = document.getElementById('searchBox').value.toLowerCase();
     const crs = document.getElementById('courseFilter').value;
     const st = document.getElementById('statusFilter').value;
@@ -465,7 +466,7 @@
   }
 
   async function approve(submissionId) {
-    const sess = JSON.parse(localStorage.getItem('evt_v6_sess'));
+    const sess = JSON.parse(localStorage.getItem('evt_v7_sess'));
     const res = await apiCall({ action: 'updateStatus', token: sess.token, submissionId, status: 'APPROVED' });
     if (res.success) loadRecords();
     else alert(res.error);
@@ -474,7 +475,7 @@
   async function generateSlides() {
     const btn = document.getElementById('slidesBtn');
     btn.disabled = true; btn.innerText = 'Building Presentation...';
-    const sess = JSON.parse(localStorage.getItem('evt_v6_sess'));
+    const sess = JSON.parse(localStorage.getItem('evt_v7_sess'));
     const res = await apiCall({ action: 'generateSlides', token: sess.token });
     btn.disabled = false; btn.innerText = 'Generate Presentation Deck';
 
